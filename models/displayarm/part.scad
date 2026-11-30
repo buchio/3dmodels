@@ -10,22 +10,14 @@ difference() {
             edges=[FWD+LEFT, FWD+RIGHT, BACK+LEFT, BACK+RIGHT]
         );
         
-        translate([0, 0, 15]) 
+        translate([0, 0, -16.5])
         cuboid(
             [39,46,3], rounding=5,
             edges=[FWD+LEFT, FWD+RIGHT, BACK+LEFT, BACK+RIGHT],
             $fn=24
         );
 
-        translate([0, 0, -15]) 
-        cuboid(
-            [39,46,3], rounding=5,
-            edges=[FWD+LEFT, FWD+RIGHT, BACK+LEFT, BACK+RIGHT],
-            $fn=24
-        );
-
-
-        rotate([0, 90, 0]) cylinder(46, 3.5, 3.5, center=true);
+        rotate([0, 90, 0]) cylinder(46, 3, 3, center=true);
         
     }
 
