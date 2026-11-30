@@ -2,7 +2,7 @@ include <BOSL2/std.scad>
 include <BOSL2/gears.scad>
 
 
-$fn=100;
+$fn=30;
 
 // --- ギア・機構パラメータ ---
 z       = 12;            // 歯数（4の倍数にすると45度対角で完璧に噛み合う）
@@ -51,8 +51,8 @@ module synced_eye(angle = 0, t) {
         difference() {
             union() {
                 translate([0, 0, 2])
-                linear_extrude(height = 20, center = false, convexity = 10, twist = 0)
-                    spur_gear2d(circ_pitch=r_pitch/2, teeth=12, pressure_angle=20);
+//                linear_extrude(height = 20, center = false, convexity = 10, twist = 0)
+//                    spur_gear2d(circ_pitch=r_pitch/2, teeth=12, pressure_angle=20);
                 cylinder(25.5, 26, 26);
                 translate([0, 0, 25]) {
                     linear_extrude(height = 200, center = false, convexity = 10, twist = 180*t)
