@@ -6,7 +6,12 @@ blade_length = 30;
 spiral_height = 60;
 
 thread_wall_size = 2;
-thread_height = 50;
+straight_thread_height = 100;
+corn_thread_height = 50;
+
+nested_spiral_layers = 5;
+nested_spiral_clearance = wall_size;
+nested_spiral_wall = wall_size * 2;
 
 module blade(wall) {
     x = blade_width;
@@ -60,15 +65,15 @@ module spiral(height, wall) {
 //color("green") spiral(40, wall_size);
 
 
-module straight_external_thread() {
-    spiral(thread_height, wall_size);
+module straight_external_thread(height = straight_thread_height) {
+    spiral(height, wall_size);
 }
 
 
-module straight_internal_thread() {
+module straight_internal_thread(height = straight_thread_height) {
     difference() {
-        translate([0, 0, 0.01]) cylinder(thread_height-0.02, r = blade_length / 2 + thread_wall_size);
-        spiral(thread_height, 0);
+        translate([0, 0, 0.01]) cylinder(height-0.02, r = blade_length / 2 + thread_wall_size);
+        spiral(height, 0);
     }
 }
 
@@ -76,44 +81,76 @@ module straight_internal_thread() {
 //translate([blade_length, 0, 0]) straight_internal_thread();
 
 
-module external_thread() {
-    spiral(thread_height, wall_size);
+module external_thread(height = straight_thread_height) {
+    spiral(height, wall_size);
 }
 
-module spiral_internal_thread() {
+module spiral_internal_thread(height = straight_thread_height) {
     difference() {
-        spiral(thread_height, -wall_size*2);
-        spiral(thread_height, 0);
+        spiral(height, -wall_size*2);
+        spiral(height, 0);
     }
 }
 
-module corn_external_thread() {
+module nested_spiral_profile(layer, clearance = nested_spiral_clearance, wall = nested_spiral_wall) {
+    if (layer == 0) {
+        offset(r = -clearance)
+            flower(0);
+    } else {
+        r_in = (layer - 1) * (wall + clearance);
+        r_out = r_in + wall;
+        difference() {
+            offset(r = r_out)
+                flower(0);
+            offset(r = r_in)
+                flower(0);
+        }
+    }
+}
+
+module nested_spiral_layer(layer, height = straight_thread_height, clearance = nested_spiral_clearance, wall = nested_spiral_wall) {
+    linear_extrude(height, twist = height / spiral_height * 360, convexity = 10)
+        nested_spiral_profile(layer, clearance, wall);
+}
+
+module nested_spiral(layers = nested_spiral_layers, height = straight_thread_height, clearance = nested_spiral_clearance, wall = nested_spiral_wall, spread = false, gap = 5) {
+    r0 = blade_length / 2 - clearance;
+    step = wall + clearance;
+    for (i = [0 : layers - 1]) {
+        x = spread ? i * (2 * r0 + gap) + step * i * i : 0;
+        translate([x, 0, 0])
+            nested_spiral_layer(i, height, clearance, wall);
+    }
+}
+
+module corn_external_thread(height = corn_thread_height) {
     r1 = blade_length / 2 + thread_wall_size;
     r2 = blade_width/2;
-    h = thread_height - r2;
+    h = height - r2;
     intersection() {
         union() {
             cylinder(h, r1, r2);
             translate([0, 0, h]) sphere(r2);
         }
-        spiral(thread_height, wall_size);
+        spiral(height, wall_size);
     }
 }
-module corn_internal_thread() {
+module corn_internal_thread(height = corn_thread_height) {
     r1 = blade_length / 2 + thread_wall_size;
     r2 = blade_width/2+wall_size;
-    h = thread_height - r2;
+    h = height - r2;
     difference() {
         difference() {
             cylinder(h, r1, r2);
-            spiral(thread_height, 0);
+            spiral(height, 0);
         }
         translate([r1, r1, h-r2]) cube(r1*1.5);
     }
 }
 
-translate([0, blade_length, 0]) external_thread();
-//translate([0, blade_length, 0]) spiral_internal_thread();
-translate([0, blade_length, 0]) straight_internal_thread();
-translate([0, -blade_length, 0]) corn_external_thread();
-translate([0, -blade_length, 0]) corn_internal_thread();
+//translate([blade_length*1.2, blade_length*1.2, 0]) external_thread();
+//translate([0, blade_length*1.2, 0]) spiral_internal_thread();
+//translate([blade_length*2.4, blade_length*1.2, 0]) straight_internal_thread();
+//translate([0, -blade_length*1.2, 0]) corn_external_thread();
+//translate([blade_length*1.2, -blade_length, 0]) corn_internal_thread();
+translate([0, blade_length*3, 0]) nested_spiral();
